@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1027659272771",
+    "project_id": "medialist-a8595",
+    "storage_bucket": "medialist-a8595.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1027659272771:android:5c08524d90cdcc0bcefaf6",
+        "android_client_info": {
+          "package_name": "com.example.mymedialist"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBhp0qj429gUi2RfcWbJc-UU86qcO3M9cE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
