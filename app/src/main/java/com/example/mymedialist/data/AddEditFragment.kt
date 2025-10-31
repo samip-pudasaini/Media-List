@@ -1,10 +1,13 @@
 package com.example.mymedialist
 
+import android.annotation.SuppressLint
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebView
 import android.widget.ImageView
 import android.widget.RadioButton
 import android.widget.RatingBar
@@ -37,6 +40,7 @@ class AddEditMovieFragment : Fragment() {
     private lateinit var etDescription: TextInputEditText
     private lateinit var etPersonalReview: TextInputEditText
     private lateinit var btnSave: MaterialButton
+    private var webView: WebView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,6 +88,7 @@ class AddEditMovieFragment : Fragment() {
         etDescription = view.findViewById(R.id.et_description)
         etPersonalReview = view.findViewById(R.id.et_personal_review)
         btnSave = view.findViewById(R.id.btn_save)
+        webView = view.findViewById(R.id.webView)
 
         // Update button text based on mode
         btnSave.text = if (movie == null) "Save Movie" else "Update Movie"
@@ -92,8 +97,14 @@ class AddEditMovieFragment : Fragment() {
     private fun setupListeners() {
         // Image upload button
         btnUploadImage.setOnClickListener {
-            // TODO: Implement image picker/upload
-            Toast.makeText(context, "Image upload coming soon", Toast.LENGTH_SHORT).show()
+            webView?.let { wv ->
+                // Show WebView
+                wv.visibility = View.VISIBLE
+                setupWebView()
+                wv.loadUrl("https://images.google.com")
+            } ?: run {
+                Toast.makeText(context, "WebView not available", Toast.LENGTH_SHORT).show()
+            }
         }
 
         // Sync rating bar with text input
@@ -112,7 +123,7 @@ class AddEditMovieFragment : Fragment() {
                         val rating = ratingText.toFloat().coerceIn(0f, 5f)
                         ratingBarInput.rating = rating
                     } catch (e: NumberFormatException) {
-                        // Invalid input, ignore
+                        //ignore
                     }
                 }
             }
@@ -128,6 +139,74 @@ class AddEditMovieFragment : Fragment() {
         btnSave.setOnClickListener {
             saveMovie()
         }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun setupWebView() {
+        webView.apply {
+            this?.settings.apply {
+                this?.javaScriptEnabled = true
+                this?.domStorageEnabled = true
+                this?.loadWithOverviewMode = true
+                this?.useWideViewPort = true
+            }
+
+            this!!.addJavascriptInterface(WebAppInterface(), "AndroidInterface")
+
+            webViewClient = object : android.webkit.WebViewClient() {
+                override fun onPageFinished(view: android.webkit.WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    injectImageClickListener()
+                }
+            }
+        }
+    }
+
+    private fun injectImageClickListener() {
+        val javascript = """
+        (function() {
+            document.addEventListener('click', function(e) {
+                var target = e.target;
+                while(target && target.tagName !== 'IMG') {
+                    target = target.parentElement;
+                }
+                if(target && target.tagName === 'IMG') {
+                    var imageUrl = target.src || target.dataset.src || target.currentSrc;
+                    if(imageUrl && imageUrl.startsWith('http')) {
+                        AndroidInterface.onImageSelected(imageUrl);
+                        return false;
+                    }
+                }
+            }, true);
+        })();
+    """.trimIndent()
+
+        webView?.evaluateJavascript(javascript, null)
+    }
+
+    inner class WebAppInterface {
+        @android.webkit.JavascriptInterface
+        fun onImageSelected(url: String) {
+            activity?.runOnUiThread {
+                handleImageUrlSelected(url)
+            }
+        }
+    }
+
+    private fun handleImageUrlSelected(url: String) {
+        webView?.visibility = View.GONE
+        imageUrl = url
+
+        Picasso.get()
+            .load(imageUrl)
+            .placeholder(android.R.drawable.ic_menu_gallery)
+            .error(android.R.drawable.ic_menu_gallery)
+            .into(ivMovieImage)
+
+        btnUploadImage.visibility = View.GONE
+        ivMovieImage.visibility = View.VISIBLE
+
+        Toast.makeText(context, "Image selected!", Toast.LENGTH_SHORT).show()
     }
 
     private fun populateFields(movie: Movie) {
