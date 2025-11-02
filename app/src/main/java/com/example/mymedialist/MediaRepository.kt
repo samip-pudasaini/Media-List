@@ -67,24 +67,4 @@ class MediaRepository {
             Result.failure(e)
         }
     }
-
-    fun getMoviesByGenre(genre: String): LiveData<List<Movie>> {
-        val filteredMovies = MutableLiveData<List<Movie>>()
-
-        allMovies.observeForever { movieList ->
-            filteredMovies.value = movieList.filter { movie ->
-                movie.genre.any {it.equals(genre, ignoreCase = true)}
-            }
-        }
-        return filteredMovies
-    }
-
-    fun getMoviesByRating(): LiveData<List<Movie>>{
-        val sortedMovies = MutableLiveData<List<Movie>>()
-
-        allMovies.observeForever { movieList ->
-            sortedMovies.value =  movieList.sortedByDescending { it.rating ?: 0f}
-        }
-        return sortedMovies
-    }
 }

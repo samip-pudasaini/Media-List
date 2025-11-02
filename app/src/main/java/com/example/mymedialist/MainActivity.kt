@@ -22,7 +22,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnCompleted: MaterialButton
     private lateinit var recyclerView: RecyclerView
     private lateinit var addBtn: FloatingActionButton
-    private lateinit var btn_upload_dummy_data: FloatingActionButton
+    //for dummy data
+    // private lateinit var btn_upload_dummy_data: FloatingActionButton
     private lateinit var mainContent: View
     private lateinit var fragmentContainer: View
 
@@ -43,6 +44,7 @@ class MainActivity : AppCompatActivity() {
         setupListeners()
         observeMovies()
 
+        /*
         // Upload dummy data only once
         val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
         if (!prefs.getBoolean("dummy_data_uploaded", false)) {
@@ -50,6 +52,7 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().putBoolean("dummy_data_uploaded", true).apply()
             Toast.makeText(this, "Loading movies...", Toast.LENGTH_SHORT).show()
         }
+         */
 
         // Set initial filter
         updateFilterButtons()
@@ -88,7 +91,7 @@ class MainActivity : AppCompatActivity() {
         btnCompleted = findViewById(R.id.btn_completed)
         recyclerView = findViewById(R.id.recycler_view)
         addBtn = findViewById(R.id.add_btn)
-        btn_upload_dummy_data = findViewById(R.id.btn_upload_dummy_data)
+       // btn_upload_dummy_data = findViewById(R.id.btn_upload_dummy_data)
     }
 
     private fun setupRecyclerView() {
@@ -139,11 +142,14 @@ class MainActivity : AppCompatActivity() {
             openAddMovie()
         }
 
+        /*
         // Debug button to upload dummy data
         btn_upload_dummy_data.setOnClickListener {
             DummyData.addDummyMovies(repository)
             Toast.makeText(this, "Uploading dummy data...", Toast.LENGTH_SHORT).show()
         }
+
+         */
     }
 
     private fun openMovieDetail(movie: Movie) {
