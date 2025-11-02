@@ -1,5 +1,6 @@
 package com.example.mymedialist
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -82,6 +83,7 @@ class MovieAdapter(
         }
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     fun updateMovies(newMovies: List<Movie>) {
         movieList = newMovies
         notifyDataSetChanged()

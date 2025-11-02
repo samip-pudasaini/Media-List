@@ -108,9 +108,25 @@ class AddEditMovieFragment : Fragment() {
 
         // Update button text based on mode
         btnSave.text = if (movie == null) "Save Movie" else "Update Movie"
+
+        // Ensure WebView is hidden initially
+        webView?.visibility = View.GONE
     }
 
     private fun setupListeners() {
+        // Close button - put this FIRST before other listeners
+        ivAEClose.setOnClickListener {
+            // Close keyboard if open
+            val imm = requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            imm.hideSoftInputFromWindow(requireView().windowToken, 0)
+
+            // Hide fragment container
+            requireActivity().findViewById<View>(R.id.fragment_container).visibility = View.GONE
+
+            // Pop back stack
+            parentFragmentManager.popBackStack()
+        }
+
         // Image upload button
         btnUploadImage.setOnClickListener {
             webView?.let { wv ->
@@ -145,17 +161,19 @@ class AddEditMovieFragment : Fragment() {
             }
         }
 
-        // Click listeners
-        ivAEClose.setOnClickListener {
-            // Close keyboard if open
-            val imm = requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
-            imm.hideSoftInputFromWindow(requireView().windowToken, 0)
+        // Radio button listeners for automatic rating updates
+        rbPlanToWatch.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                etRating.setText("")
+                ratingBarInput.rating = 0f
+            }
+        }
 
-            // Hide fragment container
-            requireActivity().findViewById<View>(R.id.fragment_container).visibility = View.GONE
-
-            // Pop back stack
-            parentFragmentManager.popBackStack()
+        rbCompleted.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked && ratingBarInput.rating == 0f) {
+                ratingBarInput.rating = 3f // Default rating
+                etRating.setText("3.0")
+            }
         }
 
         // Save button
@@ -226,8 +244,9 @@ class AddEditMovieFragment : Fragment() {
             .error(android.R.drawable.ic_menu_gallery)
             .into(ivMovieImage)
 
-        btnUploadImage.visibility = View.GONE
         ivMovieImage.visibility = View.VISIBLE
+        btnUploadImage.text = " + "
+        btnUploadImage.visibility = View.VISIBLE
 
         Toast.makeText(context, "Image selected!", Toast.LENGTH_SHORT).show()
     }
@@ -242,7 +261,11 @@ class AddEditMovieFragment : Fragment() {
                 .placeholder(android.R.drawable.ic_menu_gallery)
                 .error(android.R.drawable.ic_menu_gallery)
                 .into(ivMovieImage)
-            btnUploadImage.visibility = View.GONE
+
+            // Keep both visible so user can change the image
+            ivMovieImage.visibility = View.VISIBLE
+            btnUploadImage.text = " + "
+            btnUploadImage.visibility = View.VISIBLE
         }
 
         etTitle.setText(movie.title)
@@ -282,11 +305,29 @@ class AddEditMovieFragment : Fragment() {
 
         val year = etYear.text.toString().toIntOrNull()
 
+        // Get rating from input
         val ratingText = etRating.text.toString()
-        val rating = if (ratingText.isNotEmpty()) {
+        var rating = if (ratingText.isNotEmpty()) {
             ratingText.toFloatOrNull()?.coerceIn(0f, 5f) ?: 0f
         } else {
             0f
+        }
+
+        // Override rating based on status selection
+        // If "Plan to Watch" is selected, force rating to 0
+        if (rbPlanToWatch.isChecked) {
+            rating = 0f
+        }
+        // If "Completed" is selected but rating is 0, set a default rating
+        else if (rbCompleted.isChecked && rating == 0f) {
+            // Keep the rating from rating bar or text input
+            // If still 0, user should have entered a rating
+            if (ratingBarInput.rating == 0f) {
+                Toast.makeText(context, "Please provide a rating for completed movie", Toast.LENGTH_SHORT).show()
+                etRating.requestFocus()
+                return
+            }
+            rating = ratingBarInput.rating
         }
 
         val description = etDescription.text.toString().trim()
