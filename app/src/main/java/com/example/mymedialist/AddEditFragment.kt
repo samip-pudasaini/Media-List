@@ -11,6 +11,8 @@ import android.widget.ImageView
 import android.widget.RadioButton
 import android.widget.RatingBar
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.mymedialist.data.Movie
@@ -25,7 +27,7 @@ class AddEditMovieFragment : Fragment() {
     private var repository: MediaRepository? = null
     private var imageUrl: String = ""
 
-    private lateinit var ivClose : ImageView
+    private lateinit var ivAEClose : ImageView
     // Views
     private lateinit var ivMovieImage: ImageView
     private lateinit var btnUploadImage: MaterialButton
@@ -64,6 +66,21 @@ class AddEditMovieFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Handle keyboard properly
+        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+            val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val systemBarInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+            // Apply bottom padding when keyboard is shown
+            v.setPadding(
+                systemBarInsets.left,
+                systemBarInsets.top,
+                systemBarInsets.right,
+                imeInsets.bottom
+            )
+            insets
+        }
+
         repository = (activity as? MainActivity)?.let { MediaRepository() }
 
         initializeViews(view)
@@ -74,7 +91,7 @@ class AddEditMovieFragment : Fragment() {
     }
 
     private fun initializeViews(view: View) {
-        ivClose = view.findViewById(R.id.iv_addedit_close)
+        ivAEClose = view.findViewById(R.id.iv_addedit_close)
         ivMovieImage = view.findViewById(R.id.iv_movie_image)
         btnUploadImage = view.findViewById(R.id.btn_upload_image)
         etTitle = view.findViewById(R.id.et_title)
@@ -129,8 +146,15 @@ class AddEditMovieFragment : Fragment() {
         }
 
         // Click listeners
-        ivClose.setOnClickListener {
+        ivAEClose.setOnClickListener {
+            // Close keyboard if open
+            val imm = requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            imm.hideSoftInputFromWindow(requireView().windowToken, 0)
+
+            // Hide fragment container
             requireActivity().findViewById<View>(R.id.fragment_container).visibility = View.GONE
+
+            // Pop back stack
             parentFragmentManager.popBackStack()
         }
 

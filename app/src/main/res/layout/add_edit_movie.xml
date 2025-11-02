@@ -19,24 +19,12 @@
             android:layout_height="wrap_content"
             android:padding="16dp">
 
-            <!-- Close Button -->
-            <ImageView
-                android:id="@+id/iv_addedit_close"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:src="@android:drawable/ic_menu_close_clear_cancel"
-                android:contentDescription="Close"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:padding="4dp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"/>
-
             <!-- Image Upload Section -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_image"
                 android:layout_width="150dp"
                 android:layout_height="200dp"
-                android:layout_marginTop="40dp"
+                android:layout_marginTop="8dp"
                 app:cardCornerRadius="8dp"
                 app:cardElevation="2dp"
                 app:layout_constraintTop_toTopOf="parent"
@@ -280,6 +268,19 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </ScrollView>
+
+    <!-- Close Button - Outside ScrollView so it stays fixed at top -->
+    <ImageView
+        android:id="@+id/iv_addedit_close"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="16dp"
+        android:src="@android:drawable/ic_menu_close_clear_cancel"
+        android:contentDescription="Close"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="4dp"
+        android:elevation="4dp"/>
 
     <!-- WebView overlay - positioned at the end to appear on top -->
     <WebView
